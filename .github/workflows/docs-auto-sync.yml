@@ -1,0 +1,139 @@
+name: Docs auto-sync
+
+# Copies the plugin docs from the three source repos with scripts/sync-docs.py.
+# No drift: nothing happens. Drift: sync, verify, build, open a docs-sync/ PR as
+# the record, squash-merge that exact commit and publish. Nobody has to approve it.
+# A failure opens or updates one "Docs sync needed" issue; the next good run closes it.
+#
+# The schedule is what keeps the site current: a push trigger in the source repos
+# would need a cross-repo token, and there is none. repository_dispatch is there
+# for a caller that already has one. Its payload is ignored; upstream main is
+# always what gets published.
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [docs-sync]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+  issues: write
+
+concurrency:
+  group: docs-auto-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BRANCH: docs-sync/${{ github.run_id }}-${{ github.run_attempt }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Sync from upstream main
+        id: sync
+        run: |
+          set -euo pipefail
+          git switch -c "$BRANCH"
+          report="$RUNNER_TEMP/sync-report.txt"
+          status=0
+          python3 scripts/sync-docs.py --fetch main > "$report" 2>&1 || status=$?
+          cat "$report"
+          { echo '```'; cat "$report"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$status" -eq 0 ] || exit "$status"
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v7
+        if: steps.sync.outputs.changed == 'true'
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Verify and build
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          python3 scripts/sync-docs.py --check
+          npm ci
+          npm run docs:build
+          python3 scripts/check-site.py
+
+      - name: Open the PR and merge it
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit --quiet -m "Sync docs from upstream"
+          sha="$(git rev-parse HEAD)"
+          git push --quiet origin "HEAD:refs/heads/$BRANCH"
+          body="$RUNNER_TEMP/pr-body.md"
+          {
+            echo "Copied from the source repos by \`scripts/sync-docs.py\` in [this run]($RUN_URL)."
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/sync-report.txt"
+            echo '```'
+            echo
+            echo "The same run checked the copies against upstream, built the site and checked its links. This PR is the record and merges itself."
+          } > "$body"
+          gh pr create --base main --head "$BRANCH" --title "Docs sync" --body-file "$body"
+          gh pr merge "$BRANCH" --squash --delete-branch --match-head-commit "$sha"
+
+      # A merge made with the workflow token starts no push workflow, so the deploy is
+      # dispatched here. Comparing with the last deployment also retries one that failed.
+      - name: Publish if the live site is behind main
+        run: |
+          set -euo pipefail
+          git fetch --quiet origin main
+          read -r id live < <(gh api "repos/$GH_REPO/deployments?environment=github-pages&per_page=1" --jq '.[0] | "\(.id // "") \(.sha // "")"') || true
+          state=none
+          [ -z "${id:-}" ] || state="$(gh api "repos/$GH_REPO/deployments/$id/statuses?per_page=1" --jq '.[0].state // "pending"')"
+          case "$state" in none | failure | error) behind=true ;; *) behind=false ;; esac
+          if [ "$behind" = false ] && ! git diff --quiet "$live" origin/main -- docs package.json package-lock.json; then
+            behind=true
+          fi
+          if [ "$behind" = true ]; then
+            gh workflow run deploy-pages.yml --ref main
+            echo "Deploy dispatched." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The live site is current." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Close what this run settled
+        run: |
+          set -euo pipefail
+          gh pr list --state open --limit 100 --json number,headRefName,author \
+            --jq '.[] | select((.headRefName | startswith("docs-sync/")) and .author.is_bot) | .number' |
+            while read -r n; do gh pr close "$n" --delete-branch --comment "Superseded by $RUN_URL."; done
+          gh issue list --state open --limit 100 --json number,title --jq '.[] | select(.title == "Docs sync needed") | .number' |
+            while read -r n; do gh issue close "$n" --comment "Fixed: $RUN_URL went through."; done
+
+      - name: Say that the sync needs a person
+        if: failure()
+        run: |
+          set -euo pipefail
+          body="The docs sync stopped: $RUN_URL. The site still shows the last good copy."
+          n="$(gh issue list --state open --limit 100 --json number,title --jq '[.[] | select(.title == "Docs sync needed") | .number][0] // empty')"
+          if [ -n "$n" ]; then
+            gh issue edit "$n" --body "$body"
+          else
+            gh issue create --title "Docs sync needed" --body "$body"
+          fi

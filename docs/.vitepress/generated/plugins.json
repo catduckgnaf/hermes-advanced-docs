@@ -1,0 +1,192 @@
+[
+  {
+    "id": "advanced-kanban",
+    "label": "Advanced Kanban",
+    "version": "1.2.11",
+    "requires_hermes": ">=0.23.5",
+    "pages": [
+      {
+        "kind": "guide",
+        "title": "Advanced Kanban",
+        "link": "/advanced-kanban/"
+      },
+      {
+        "kind": "changelog",
+        "title": "Advanced Kanban changelog",
+        "link": "/advanced-kanban/changelog"
+      }
+    ],
+    "shots": [],
+    "banner": "/synced/advanced-kanban-banner.png"
+  },
+  {
+    "id": "advanced-clarify",
+    "label": "Advanced Clarify",
+    "version": "1.2.6",
+    "requires_hermes": ">=0.23.5",
+    "pages": [
+      {
+        "kind": "guide",
+        "title": "Advanced Clarify",
+        "link": "/advanced-clarify/"
+      },
+      {
+        "kind": "changelog",
+        "title": "Advanced Clarify changelog",
+        "link": "/advanced-clarify/changelog"
+      }
+    ],
+    "shots": [
+      {
+        "src": "/synced/advanced-clarify-clarify-demo.png",
+        "alt": "Advanced Clarify demo: a failed nightly backup asks for a decision, with Retry tonight, Open a fix card, Snooze 1d, Ack and Revise buttons",
+        "caption": "A backup script asking what to do next. Simulated output."
+      }
+    ],
+    "banner": "/synced/advanced-clarify-banner.png"
+  },
+  {
+    "id": "advanced-skill-review",
+    "label": "Advanced Review",
+    "version": "1.7.22",
+    "requires_hermes": ">=0.23.5",
+    "pages": [
+      {
+        "kind": "guide",
+        "title": "Advanced Review",
+        "link": "/advanced-skill-review/"
+      },
+      {
+        "kind": "changelog",
+        "title": "Advanced Review changelog",
+        "link": "/advanced-skill-review/changelog"
+      }
+    ],
+    "shots": [],
+    "banner": "/synced/advanced-skill-review-banner.png"
+  },
+  {
+    "id": "advanced-cron",
+    "label": "Advanced Cron",
+    "version": "1.2.6",
+    "requires_hermes": ">=0.23.5",
+    "pages": [
+      {
+        "kind": "guide",
+        "title": "Advanced Cron",
+        "link": "/advanced-cron/"
+      },
+      {
+        "kind": "changelog",
+        "title": "Advanced Cron changelog",
+        "link": "/advanced-cron/changelog"
+      }
+    ],
+    "shots": [
+      {
+        "src": "/synced/advanced-cron-cron-demo.png",
+        "alt": "Advanced Cron demo: a weekly report failed, with Rerun, Fix, Snooze 1d, Ack and Revise buttons",
+        "caption": "A weekly report that didn't run, and the buttons for it. Simulated output."
+      }
+    ],
+    "banner": "/synced/advanced-cron-banner.png"
+  },
+  {
+    "id": "advanced-inbox",
+    "label": "Advanced Inbox",
+    "version": "0.4.13",
+    "requires_hermes": ">=1.0.0",
+    "pages": [
+      {
+        "kind": "guide",
+        "title": "Advanced Inbox",
+        "link": "/advanced-inbox/"
+      },
+      {
+        "kind": "changelog",
+        "title": "Advanced Inbox changelog",
+        "link": "/advanced-inbox/changelog"
+      }
+    ],
+    "shots": [
+      {
+        "src": "/synced/advanced-inbox-advanced-inbox-all.png",
+        "alt": "The Advanced Inbox page in Hermes Desktop with questions, skill proposals and notices",
+        "caption": "Advanced Inbox in Hermes Desktop. Sample data."
+      }
+    ],
+    "banner": "/synced/advanced-inbox-banner.png"
+  },
+  {
+    "id": "advanced-compression",
+    "label": "Advanced Compression",
+    "version": "0.1.7",
+    "requires_hermes": ">=0.23.5",
+    "pages": [
+      {
+        "kind": "guide",
+        "title": "Advanced Compression",
+        "link": "/advanced-compression/"
+      },
+      {
+        "kind": "changelog",
+        "title": "Advanced Compression changelog",
+        "link": "/advanced-compression/changelog"
+      }
+    ],
+    "shots": [],
+    "banner": "/synced/advanced-compression-banner.png"
+  },
+  {
+    "id": "advanced-github",
+    "label": "Advanced GitHub",
+    "version": "0.3.9",
+    "requires_hermes": ">=1.0.0",
+    "pages": [
+      {
+        "kind": "guide",
+        "title": "Advanced GitHub",
+        "link": "/advanced-github/"
+      },
+      {
+        "kind": "changelog",
+        "title": "Advanced GitHub changelog",
+        "link": "/advanced-github/changelog"
+      }
+    ],
+    "shots": [
+      {
+        "src": "/synced/advanced-github-screenshot.png",
+        "alt": "The Advanced GitHub page in Hermes Desktop, listing notifications with CI and review state",
+        "caption": "Notifications with their CI and review state. Sample data."
+      }
+    ],
+    "banner": "/synced/advanced-github-banner.png"
+  },
+  {
+    "id": "advanced-drive",
+    "label": "Advanced Drive",
+    "version": "0.3.5",
+    "requires_hermes": ">=1.0.0",
+    "pages": [
+      {
+        "kind": "guide",
+        "title": "Advanced Drive",
+        "link": "/advanced-drive/"
+      },
+      {
+        "kind": "changelog",
+        "title": "Advanced Drive changelog",
+        "link": "/advanced-drive/changelog"
+      }
+    ],
+    "shots": [
+      {
+        "src": "/synced/advanced-drive-screenshot.png",
+        "alt": "The Advanced Drive page in Hermes Desktop with three drives and a config file preview",
+        "caption": "Three drives and a file preview. Sample data."
+      }
+    ],
+    "banner": "/synced/advanced-drive-banner.png"
+  }
+]

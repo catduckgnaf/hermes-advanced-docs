@@ -1,0 +1,107 @@
+{
+  "_doc": "Hand-edited. The plugins on this site, where each one lives upstream, and the home page's words for it. scripts/sync-docs.py reads it; the theme joins it with generated/plugins.json.",
+  "plugins": [
+    {
+      "id": "advanced-kanban",
+      "repo": "catduckgnaf/hermes-advanced-plugins",
+      "path": "advanced-kanban",
+      "glyph": "kanban",
+      "problem": "A card has to wait for CI, a review, a merge or a time.",
+      "answer": "The same card parks itself and comes back with the result.",
+      "shots": []
+    },
+    {
+      "id": "advanced-clarify",
+      "repo": "catduckgnaf/hermes-advanced-plugins",
+      "path": "advanced-clarify",
+      "glyph": "clarify",
+      "problem": "A worker has a question and nobody is in the chat.",
+      "answer": "You get one message with buttons. Your answer goes back to whoever asked.",
+      "shots": [
+        {
+          "src": "assets/clarify-demo.png",
+          "alt": "Advanced Clarify demo: a failed nightly backup asks for a decision, with Retry tonight, Open a fix card, Snooze 1d, Ack and Revise buttons",
+          "caption": "A backup script asking what to do next. Simulated output."
+        }
+      ]
+    },
+    {
+      "id": "advanced-skill-review",
+      "repo": "catduckgnaf/hermes-advanced-plugins",
+      "path": "advanced-skill-review",
+      "glyph": "skill-review",
+      "problem": "An agent wants to change a skill or a memory.",
+      "answer": "You see what changes and why, then approve it or don't.",
+      "shots": []
+    },
+    {
+      "id": "advanced-cron",
+      "repo": "catduckgnaf/hermes-advanced-plugins",
+      "path": "advanced-cron",
+      "glyph": "cron",
+      "problem": "A scheduled job failed and nobody noticed.",
+      "answer": "You get one notice: rerun it, fix it, snooze it or acknowledge it.",
+      "shots": [
+        {
+          "src": "assets/cron-demo.png",
+          "alt": "Advanced Cron demo: a weekly report failed, with Rerun, Fix, Snooze 1d, Ack and Revise buttons",
+          "caption": "A weekly report that didn't run, and the buttons for it. Simulated output."
+        }
+      ]
+    },
+    {
+      "id": "advanced-inbox",
+      "repo": "catduckgnaf/hermes-advanced-plugins",
+      "path": "advanced-inbox",
+      "glyph": "inbox",
+      "problem": "Questions and notices end up in too many chats.",
+      "answer": "One page in Hermes Desktop to read them and answer them.",
+      "shots": [
+        {
+          "src": "advanced-inbox/assets/advanced-inbox-all.png",
+          "alt": "The Advanced Inbox page in Hermes Desktop with questions, skill proposals and notices",
+          "caption": "Advanced Inbox in Hermes Desktop. Sample data."
+        }
+      ]
+    },
+    {
+      "id": "advanced-compression",
+      "repo": "catduckgnaf/hermes-advanced-plugins",
+      "path": "advanced-compression",
+      "glyph": "compression",
+      "problem": "Compaction is slow, or keeps a reply that isn't a summary.",
+      "answer": "Your local model writes it, and it is checked before Hermes keeps it.",
+      "shots": []
+    },
+    {
+      "id": "advanced-github",
+      "repo": "catduckgnaf/hermes-advanced-github",
+      "path": ".",
+      "glyph": "github",
+      "problem": "The GitHub bell is a second inbox nobody checks.",
+      "answer": "Notifications and open pull requests get their own page in Hermes Desktop.",
+      "shots": [
+        {
+          "src": "assets/screenshot.png",
+          "alt": "The Advanced GitHub page in Hermes Desktop, listing notifications with CI and review state",
+          "caption": "Notifications with their CI and review state. Sample data."
+        }
+      ]
+    },
+    {
+      "id": "advanced-drive",
+      "repo": "catduckgnaf/advanced-drive",
+      "path": ".",
+      "glyph": "drive",
+      "problem": "The agent can read your folders. You can't see them from Hermes.",
+      "answer": "Browse them side by side. Read-only until you say otherwise.",
+      "shots": [
+        {
+          "src": "assets/screenshot.png",
+          "alt": "The Advanced Drive page in Hermes Desktop with three drives and a config file preview",
+          "caption": "Three drives and a file preview. Sample data."
+        }
+      ]
+    }
+  ]
+}

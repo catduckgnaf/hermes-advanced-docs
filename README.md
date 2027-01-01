@@ -16,7 +16,7 @@ Fix it in the plugin's own repo. The plugin pages here are copies, and the next 
 
 ## How it stays current
 
-Every hour [Docs auto-sync](.github/workflows/docs-auto-sync.yml) compares the copies with the three `main` branches. If nothing changed, nothing happens. If something did, it copies the docs, builds the site, opens a PR, merges it and publishes. I am not involved, which was the point. If it fails, it opens an issue called "Docs sync needed" and the site keeps the last good copy.
+Once a day [Docs auto-sync](.github/workflows/docs-auto-sync.yml) compares the copies with the three `main` branches. If nothing changed, nothing happens. If something did, it copies the docs, builds the site, opens a PR, merges it and publishes. I am not involved, which was the point. If it fails, it opens an issue called "Docs sync needed" and the site keeps the last good copy.
 
 To run it now: `gh workflow run docs-auto-sync.yml -R catduckgnaf/hermes-advanced-docs`
 

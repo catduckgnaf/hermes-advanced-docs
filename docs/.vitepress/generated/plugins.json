@@ -149,6 +149,36 @@
         "link": "/advanced-github/"
       },
       {
+        "kind": "doc",
+        "title": "The inbox",
+        "link": "/advanced-github/guide/01-inbox"
+      },
+      {
+        "kind": "doc",
+        "title": "Reviews and comments",
+        "link": "/advanced-github/guide/02-reviews"
+      },
+      {
+        "kind": "doc",
+        "title": "Merge and automation",
+        "link": "/advanced-github/guide/03-merge"
+      },
+      {
+        "kind": "doc",
+        "title": "Gitea",
+        "link": "/advanced-github/guide/04-gitea"
+      },
+      {
+        "kind": "doc",
+        "title": "Kanban cards",
+        "link": "/advanced-github/guide/05-kanban"
+      },
+      {
+        "kind": "doc",
+        "title": "Settings",
+        "link": "/advanced-github/guide/06-settings"
+      },
+      {
         "kind": "changelog",
         "title": "Advanced GitHub changelog",
         "link": "/advanced-github/changelog"

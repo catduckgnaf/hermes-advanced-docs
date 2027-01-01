@@ -245,6 +245,41 @@
         "link": "/advanced-drive/"
       },
       {
+        "kind": "doc",
+        "title": "Using the page",
+        "link": "/advanced-drive/guide/01-using-the-page"
+      },
+      {
+        "kind": "doc",
+        "title": "Write drives and trash",
+        "link": "/advanced-drive/guide/02-write-drives"
+      },
+      {
+        "kind": "doc",
+        "title": "Vault drives",
+        "link": "/advanced-drive/guide/03-vault-drives"
+      },
+      {
+        "kind": "doc",
+        "title": "Hermes config and SOUL",
+        "link": "/advanced-drive/guide/04-hermes-config"
+      },
+      {
+        "kind": "doc",
+        "title": "The viewer",
+        "link": "/advanced-drive/guide/05-viewer"
+      },
+      {
+        "kind": "doc",
+        "title": "Settings",
+        "link": "/advanced-drive/guide/06-settings"
+      },
+      {
+        "kind": "doc",
+        "title": "Building the page",
+        "link": "/advanced-drive/guide/07-building"
+      },
+      {
         "kind": "changelog",
         "title": "Advanced Drive changelog",
         "link": "/advanced-drive/changelog"

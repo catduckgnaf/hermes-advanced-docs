@@ -48,7 +48,7 @@
   {
     "id": "advanced-skill-review",
     "label": "Advanced Review",
-    "version": "1.7.22",
+    "version": "1.8.0",
     "requires_hermes": ">=0.23.5",
     "pages": [
       {

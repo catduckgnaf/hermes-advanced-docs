@@ -11,6 +11,26 @@
         "link": "/advanced-kanban/"
       },
       {
+        "kind": "doc",
+        "title": "Waits",
+        "link": "/advanced-kanban/guide/01-waits"
+      },
+      {
+        "kind": "doc",
+        "title": "Delegation endings",
+        "link": "/advanced-kanban/guide/02-delegation-endings"
+      },
+      {
+        "kind": "doc",
+        "title": "Model escalation",
+        "link": "/advanced-kanban/guide/03-escalation"
+      },
+      {
+        "kind": "doc",
+        "title": "Settings",
+        "link": "/advanced-kanban/guide/04-settings"
+      },
+      {
         "kind": "changelog",
         "title": "Advanced Kanban changelog",
         "link": "/advanced-kanban/changelog"
@@ -29,6 +49,26 @@
         "kind": "guide",
         "title": "Advanced Clarify",
         "link": "/advanced-clarify/"
+      },
+      {
+        "kind": "doc",
+        "title": "How it works",
+        "link": "/advanced-clarify/guide/01-how-it-works"
+      },
+      {
+        "kind": "doc",
+        "title": "Scripts",
+        "link": "/advanced-clarify/guide/02-scripts"
+      },
+      {
+        "kind": "doc",
+        "title": "Commands",
+        "link": "/advanced-clarify/guide/03-commands"
+      },
+      {
+        "kind": "doc",
+        "title": "Settings",
+        "link": "/advanced-clarify/guide/04-settings"
       },
       {
         "kind": "changelog",

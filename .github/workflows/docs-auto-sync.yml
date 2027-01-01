@@ -81,7 +81,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit --quiet -m "Sync docs from upstream"
+          # The PR is merged seconds after it opens, so its own check would find no branch
+          # and fail. This run already did the same checks.
+          git commit --quiet -m "Sync docs from upstream" -m "[skip ci]"
           sha="$(git rev-parse HEAD)"
           git push --quiet origin "HEAD:refs/heads/$BRANCH"
           body="$RUNNER_TEMP/pr-body.md"

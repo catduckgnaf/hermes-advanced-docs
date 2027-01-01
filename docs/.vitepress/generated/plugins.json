@@ -2,7 +2,7 @@
   {
     "id": "advanced-kanban",
     "label": "Advanced Kanban",
-    "version": "1.2.11",
+    "version": "1.3.0",
     "requires_hermes": ">=0.23.5",
     "pages": [
       {
@@ -97,6 +97,31 @@
         "link": "/advanced-skill-review/"
       },
       {
+        "kind": "doc",
+        "title": "Decisions",
+        "link": "/advanced-skill-review/guide/01-decisions"
+      },
+      {
+        "kind": "doc",
+        "title": "How a proposal moves",
+        "link": "/advanced-skill-review/guide/02-how-it-works"
+      },
+      {
+        "kind": "doc",
+        "title": "Commands",
+        "link": "/advanced-skill-review/guide/03-commands"
+      },
+      {
+        "kind": "doc",
+        "title": "Settings",
+        "link": "/advanced-skill-review/guide/04-settings"
+      },
+      {
+        "kind": "doc",
+        "title": "Tests",
+        "link": "/advanced-skill-review/guide/05-development"
+      },
+      {
         "kind": "changelog",
         "title": "Advanced Review changelog",
         "link": "/advanced-skill-review/changelog"
@@ -108,13 +133,38 @@
   {
     "id": "advanced-cron",
     "label": "Advanced Cron",
-    "version": "1.2.6",
+    "version": "1.2.7",
     "requires_hermes": ">=0.23.5",
     "pages": [
       {
         "kind": "guide",
         "title": "Advanced Cron",
         "link": "/advanced-cron/"
+      },
+      {
+        "kind": "doc",
+        "title": "Notices",
+        "link": "/advanced-cron/guide/01-notices"
+      },
+      {
+        "kind": "doc",
+        "title": "Acknowledge",
+        "link": "/advanced-cron/guide/02-acknowledge"
+      },
+      {
+        "kind": "doc",
+        "title": "Commands",
+        "link": "/advanced-cron/guide/03-commands"
+      },
+      {
+        "kind": "doc",
+        "title": "Settings and state",
+        "link": "/advanced-cron/guide/04-settings"
+      },
+      {
+        "kind": "doc",
+        "title": "Tests",
+        "link": "/advanced-cron/guide/05-development"
       },
       {
         "kind": "changelog",
@@ -143,6 +193,16 @@
         "link": "/advanced-inbox/"
       },
       {
+        "kind": "doc",
+        "title": "The page",
+        "link": "/advanced-inbox/guide/01-the-page"
+      },
+      {
+        "kind": "doc",
+        "title": "Commands and seams",
+        "link": "/advanced-inbox/guide/02-commands"
+      },
+      {
         "kind": "changelog",
         "title": "Advanced Inbox changelog",
         "link": "/advanced-inbox/changelog"
@@ -167,6 +227,26 @@
         "kind": "guide",
         "title": "Advanced Compression",
         "link": "/advanced-compression/"
+      },
+      {
+        "kind": "doc",
+        "title": "How it compacts",
+        "link": "/advanced-compression/guide/01-how-it-compacts"
+      },
+      {
+        "kind": "doc",
+        "title": "Settings",
+        "link": "/advanced-compression/guide/02-settings"
+      },
+      {
+        "kind": "doc",
+        "title": "Results",
+        "link": "/advanced-compression/guide/03-results"
+      },
+      {
+        "kind": "doc",
+        "title": "Measure it yourself",
+        "link": "/advanced-compression/guide/04-measure"
       },
       {
         "kind": "changelog",

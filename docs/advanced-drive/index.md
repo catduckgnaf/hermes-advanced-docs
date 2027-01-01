@@ -9,73 +9,19 @@ source: "https://github.com/catduckgnaf/advanced-drive/blob/main/README.md"
 
 # Advanced Drive
 
-Your drives as their own page in Hermes Desktop: a Google Drive mirror, a NAS share, an Obsidian vault, any folder on the machine that runs the gateway, and the active profile's own Hermes config files. It sits in the sidebar as **Advanced Drive** (route `/advanced-drive`), or under a name you choose in its settings.
+Your folders as their own page in Hermes Desktop: a Drive mirror, a share, an Obsidian vault, any folder on the machine that runs the gateway, and the active profile's Hermes config. It sits in the sidebar as **Advanced Drive** (route `/advanced-drive`), or under a name you set.
 
 The agent can already read those folders. This lets me see them, change them when I say a drive may be changed, and hand the agent a path without typing it.
 
-Every drive is **read-only** until you switch it, or the default for drives without their own mode, to read/write. The backend enforces that, not the page.
+Every drive is **read-only** until you switch that drive, or the default for drives without their own mode, to read/write. The backend enforces that, not the page.
 
 ![The Advanced Drive page in Hermes Desktop](./images/assets-screenshot.png)
 
 *Sample data, rendered by `tools/make_screenshot.py`; no real drives.*
 
-## How it works
-
-- **Drives on the left.** Every drive configured for the profile, with its folder and a dot for whether it is reachable right now. Click a drive to show only it; tick several to stack them on the right. Drag a divider between two drives to resize them (double-click resets).
-- **Settings.** The ⚙ in the Drives header opens this plugin's settings, Manage locations included.
-- **Read/write switch.** The badge on each drive, in the list and in its header, says `read` or `write`; click it to switch that drive. Turning write on asks first, going back to read-only does not. The choice is stored as that drive's own `mode`.
-- **Collapse.** Each drive's header has a ▾ button that folds that drive down to its header, so the others get the room; ▸ opens it again. Dividers only move between two open drives. Folds are remembered.
-- **Layout.** *Browsers* stacks the open drives or puts them side by side; *Viewer* opens files beside them or below. Drag any divider to resize, double-click it to reset.
-- **Split view.** With two or more drives shown, **Split** in the Drives header puts the last drive in a second column on the right; **Unsplit** brings everything back to one column. **Right ◨** / **◧ Left** in a drive's header moves that one drive to the other side. Drag the vertical divider to resize the columns (double-click resets). The split is remembered.
-- **Browse.** Breadcrumbs, a filter box for the current folder, `.*` for hidden files, refresh. Folders list first, with size and modified date for files. Each drive remembers the folder it was in.
-- **Search.** The second box searches when you press Enter. On a files drive it finds file and folder names in the open folder and below; on a vault it searches every note's name and text. A name search stops after 2 seconds, 10,000 entries, 200 matches or 20 levels and says when it is incomplete. It skips links, other mounts, and hidden or credential-named files, and needs a Linux gateway.
-- **Manage locations.** Add, edit, reorder and remove drives from the page or its settings, with one-click suggestions for the Skills, Memories and `SOUL.md` of your Hermes profiles. Suggestions are added read-only and only when you click. Turning on Read/write asks first, and removing a drive never touches its files.
-- **Act on an item.** Click selects it and shows a bar with **Open on this computer**, **Show in Explorer** (Finder, file manager), **Insert in chat** and **Copy path**. Double-click (or one click, if you turn that on in settings) opens a folder, or a file on this computer when the drive has a local map (otherwise it inserts the path). Right-click has the same list plus **Copy local path**; right-click empty space for the folder being shown.
-- **Links** that point outside their drive (Unraid's relative `docker` or `system` links, for example) show dimmed as `link` and cannot be opened.
-- **Insert path in chat.** The Advanced Drive page takes the chat's place, so there is no composer on screen. The path goes into the chat you were last in: the page opens it with the path added to the draft. With no chat to go back to, the path is copied instead.
-- **Preview.** PDF, Word (`.docx`), Excel (`.xlsx`) and text files (Markdown, YAML, JSON, plain text and similar) open beside the browsers: double-click one, or use Preview in its bar or menu. PDFs are drawn page by page (the first 60 pages) with pdf.js; one it cannot draw falls back to the original, opened on this computer when the drive has a local map, otherwise its path is offered for copying. Spreadsheets show at most 32 sheets of 1000 rows by 200 columns; files over 20 MiB are not previewed. The renderers (`docx-preview` 0.4.1, `xlsx` 0.20.3, `pdfjs-dist` 6.5.438) are pinned in `package.json` and bundled into `desktop/plugin.js`. JPEG 2000, JBIG2 and fax (CCITT) images, which many scanned PDFs use, are not drawn: pdf.js needs compiled WebAssembly decoders for them, and this plugin ships no compiled code. When the viewer finds one of these formats it says so above the PDF and offers the original. The check is a hint, not a full PDF parser, so an unusual, damaged or encrypted file can show a blank image without the note; nothing loads from a CDN, and styles in a Word file stay inside its preview and load nothing from elsewhere.
-
-### Write drives
-
-A read/write drive adds, in its header and on right-click:
-
-- **New file, New folder, Upload** (also by dropping files on the listing, up to 25 MiB each), **Rename** (F2), **Move**, **Copy** and **Move to trash** (Delete).
-- **Edit** for text files (up to 2 MiB, UTF-8): Save (Ctrl+S) checks that the file is still the one you opened. If anything changed it underneath, nothing is saved and you get the diff, with Load the disk version or Copy my text. Saving a YAML or JSON file that does not parse asks first.
-- **Trash.** Delete moves the item into the drive's own `.advanced-drive-trash` folder in one rename. The Trash view lists what was deleted, from where, and when it goes for good (`trash_days`, 30 by default); Restore puts it back, making missing folders on the way, and asks for another path if the name is taken.
-
-Opening another file, going Back or inserting a path in chat asks before dropping unsaved edits. Leaving the page through Hermes itself does not ask.
-
-Where a write would be refused, the page says why instead of offering buttons: the gateway user may not write to that folder, the folder is reached through a link, or another filesystem is mounted there while mounted-folder writes are off. A drive whose top folder takes no writes says so in the list. A folder that is itself a mount point offers no rename, move, copy or delete, and Delete is off when trash cannot be written on that item's filesystem. A network share can still refuse a write its permissions seem to allow.
-
-How the backend keeps that safe:
-
-- Every write is refused unless the drive's effective mode is `write`. A drive's own `mode` always wins. A drive without one uses `default_mode`, which ships as `read`, so existing drives stay read-only until you change it. `hermes-soul` drives are always read-only and a `hermes-config` drive needs its own `mode: write`; neither follows the default.
-- Paths are cleaned like reads (`..` refused, a leading `/` means the drive's top) and then walked from the drive's real folder one segment at a time without following any symlink, so no write goes through a link or outside the drive. Mounted filesystems remain read-only unless that drive sets `allow_mount_writes: true`; even then, a mounted folder itself cannot be renamed, moved or deleted, nor can a folder that holds one, and moves between filesystems are refused. This needs a Linux gateway; elsewhere mounted filesystems stay read-only.
-- With `allow_mount_writes: true`, deletes use a `.advanced-drive-trash` at the top of the item's own mounted filesystem. If that trash cannot be written, the delete is refused, never made permanent. The Trash view lists them all, `trash_days` applies to each, and an item is restored on the filesystem it came from. Two drives that reach the same mounted filesystem share its trash.
-- Text and uploads go to a temp file in the target folder, are fsynced, then renamed into place. New names are claimed first, so nothing is overwritten; move, copy and restore refuse a name that is taken. No operation leaves a half-moved state.
-- Writes need a POSIX gateway host (Linux, macOS). On another host a write drive shows as read-only.
-
-### Vault drives
-
-`type: vault` makes a drive an Obsidian vault, read the way Advanced Vault reads it (its reader is ported here; Advanced Vault's own tests run against it): Markdown notes render with properties, callouts, tasks, tables, `[[wikilinks]]` and Markdown links that open in place, embedded images, backlinks and a Copy Obsidian link button (Hermes Desktop opens only web and email links, so `obsidian:` links are copied, not opened). The search box searches every note's name and text. `.obsidian` and other dot folders are never shown; `ignore` hides more. Without a `path`, the drive is this profile's `WIKI_PATH`. With `mode: write`, notes edit as text like any other file.
-
-### The Hermes config drive
-
-`type: hermes-config` (no path) lists the **active profile's** own config files: the YAML and JSON files at the top of its home (`config.yaml`, `profile.yaml` and so on), `SOUL.md`, cron's `jobs.json` and plugin config files under `plugins/`. It never lists or opens `.env`, `auth.json`, keys, Hermes' other credential files (`webhook_subscriptions.json`, `honcho.json`, `mem0.json`, `teams_pipeline_store.json`, `gateway-connections.json` and copies of them) or anything named like a credential, never another profile, sessions, logs or memories.
-
-- **Secrets are masked.** A value under a key that names a secret (`api_key`, `bot_token`, `password`, `Authorization`, ...) shows as `__hidden_1__`, `__hidden_2__`. A placeholder you leave alone keeps its saved value; type a real value to replace it. Environment references like `${OPENAI_API_KEY}` are shown as they are. Secrets are found by parsing the file, so every YAML style counts (flow mappings, lists, block scalars); a file that does not parse is not opened here, since its secrets could not be found reliably.
-- **Saves are checked.** Every save shows its diff first. Text that does not parse as YAML or JSON (or a `config.yaml` that is not a mapping) is refused.
-- **Generated files open read-only** with a note naming what to edit instead: `SOUL.md`, and in a named profile its copy of `model-fleet-policy.yaml`. Add more with `generated_files`.
-- **Only edits in place.** No new files, renames, moves, copies, uploads or deletes here.
-- The file is written directly, never through Hermes' `save_config()` (which writes the root home's config, not the active profile's).
-
-### SOUL drives
-
-`type: hermes-soul` shows one file, the `SOUL.md` of the Hermes profile whose home is its `path`, and is always read-only. The path must be a home Hermes itself lists; nothing else in that home is listed or opened. **Manage locations** offers one for each profile.
-
 ## Install
 
-Needs Hermes Agent and Hermes Desktop 1.0 or newer.
+Needs [Hermes Agent 1.0.0 or newer](#requirements). The page runs in Hermes Desktop.
 
 1. **Agent half**, on the machine that runs the gateway:
 
@@ -96,15 +42,18 @@ Needs Hermes Agent and Hermes Desktop 1.0 or newer.
 - **Agent half:** `hermes plugins update advanced-drive`, then restart the gateway.
 - **Desktop half:** Desktop has no Update button for pages installed from Git. Run **Install from Git** again with the same repository and check **force reinstall**.
 
-## Reading files
+## How you use it
 
-The viewer's header switches the appearance and the text size, and settings holds the defaults. Every appearance paints an opaque page. **Light** shows Word files as written on a white page, pale text included. **Dark**, **Hermes default colors** and **Match Hermes theme** adjust Word text, table shading, highlights and borders so text stays at least 4.5:1 against its background. A list too narrow for both columns keeps Size and drops Modified. **Light** and **Dark** are fixed colors. The plugin SDK only exposes the painted theme, so **Hermes default colors** is a small fixed copy of the Hermes default (Nous) palette in `desktop/appearance.mjs`, light or dark to match your Hermes mode. PDFs keep their page colors; **Invert** flips them, and the size buttons zoom.
+- **Browse.** Drives are listed on the left. Click one, or tick several to show them together. Breadcrumbs, a filter for the open folder, hidden files, and refresh. Each drive remembers the folder it was in.
+- **Preview.** Double-click a PDF, Word (`.docx`), Excel (`.xlsx`) or text file, or use Preview in its bar. The renderers pinned in `package.json` are `docx-preview` 0.4.1, `xlsx` 0.20.3 and `pdfjs-dist` 6.5.438, bundled into `desktop/plugin.js`. Limits and colors are in [The viewer](/advanced-drive/guide/05-viewer.md).
+- **Insert in chat.** This page takes the chat's place, so there is no composer on screen. The path goes into the chat you were last in. With no chat to go back to, it is copied instead.
+- **Turn on writing.** The badge on a drive says `read` or `write`; click it to switch that drive. Turning write on asks first. Going back to read-only does not. The choice is stored as that drive's own `mode`. What a write drive can do, including trash, is in [Write drives and trash](/advanced-drive/guide/02-write-drives.md).
+
+There is no separate Hermes files or memory browser. Skills, memories and a profile's `SOUL.md` are drives you add, and only when you add them. Layout, search and the item menu: [Using the page](/advanced-drive/guide/01-using-the-page.md).
 
 ## Configure
 
-The Advanced Drive settings page changes the active profile's drives, layout and viewer defaults, and the active profile's sidebar name, default access, entry cap, trash retention, generated file list, shared settings, and optional single-click behavior. Both single-click options are off by default; use an item icon or right-click to select without opening. With shared settings enabled in a named profile, drives, default access, entry cap, and trash retention come from the root profile and cannot be edited there, the read/write badges included. This profile's own `default_mode` is then ignored: without one in the root profile, drives without a mode are read-only. Other settings, the sidebar name among them, remain local.
-
-Per profile, under `plugins.entries.advanced-drive.settings` in that profile's `config.yaml`, or `hermes -p <profile> plugins config advanced-drive`:
+The settings page (the gear in the Drives header, or Settings, then Plugins, then Advanced Drive) edits the active profile. The same settings live under `plugins.entries.advanced-drive.settings` in that profile's `config.yaml`, or `hermes -p <profile> plugins config advanced-drive`.
 
 ```yaml
 plugins:
@@ -112,71 +61,59 @@ plugins:
     advanced-drive:
       settings:
         roots:
-          - label: Google Drive
-            path: /srv/google-drive
-            local:
-              windows: '\\nas\CloudBackup\Google'   # the whole drive, on Windows
-              macos: /Volumes/Google
-          - label: NAS
-            path: /srv/nas
-            mode: write                             # files here can be changed
-            local:
-              windows: {media: '\\nas\media'}       # only the media subfolder is shared
           - label: Notes
-            type: vault                             # no path: this profile's WIKI_PATH
-            ignore: [raw, _archive]
-          - type: hermes-config
+            path: /srv/notes
+          - label: Shared
+            path: /srv/shared
             mode: write
-        default_mode: read                          # drives without their own mode
-        max_entries: 2000
-        trash_days: 30
+        default_mode: read
 ```
+
+Settings most people touch:
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `roots` | `[]` | up to 12 drives, top to bottom. `path` is an absolute folder on the gateway host. `label` and `key` are optional (`key` keeps the remembered folder across renames). A bare path string also works. Invalid entries are skipped. |
-| `roots[].mode` | none | `write` lets the page change files on this drive; any other value, an empty one included, is read-only. Without the key the drive uses `default_mode`. Drives added on the page always get their own. |
-| `roots[].allow_mount_writes` | `false` | `true` lets this drive write inside filesystems mounted beneath its folder. The drive must also have effective `mode: write`. Mount roots cannot be renamed, moved or deleted, deletes use same-filesystem trash, and moves between filesystems are refused. |
-| `roots[].type` | `files` | `vault` for an Obsidian vault (path defaults to this profile's `WIKI_PATH`), `hermes-config` for this profile's own config files (no path), `hermes-soul` for one profile's `SOUL.md` (path is that profile's home; read-only). |
-| `roots[].ignore` | none | vault drives: fnmatch patterns to leave out (`raw`, `_archive`, `*.canvas`). |
-| `roots[].local` | none | where the same files appear on desktop computers, per OS (`windows`, `macos`, `linux`): a map of subfolder prefix to local path, `""` for the whole drive, longest prefix wins. An OS value can be a plain string (the whole drive); `local` itself can be a string (every OS). Enables Open on this computer and Show in Explorer/Finder. |
-| `default_mode` | `read` | access for drives without their own `mode`: `read` or `write`. Never applies to `hermes-config` or `hermes-soul` drives. |
-| `sidebar_name` | empty | the name in the Hermes sidebar and on the page, up to 40 characters of plain text. Empty means Advanced Drive. |
-| `max_entries` | `2000` | per-folder cap (50 to 20000). Folders always list first; only files are cut off. |
-| `trash_days` | `30` | how long deleted items stay restorable in each drive's trash (1 to 365). |
-| `generated_files` | `{}` | more files the Hermes config drive opens read-only, as `{file name: what to edit instead}`. |
-| `shared_settings` | `false` | `true` uses the root home's `roots`, `default_mode`, `max_entries`, and `trash_days` instead of this profile's. |
-| `browser_layout` | `stacked` | Several open drives: `stacked` or `side-by-side`. |
-| `viewer_layout` | `beside` | Where a file opens: `beside` the drives or `below` them. |
-| `viewer_appearance` | `theme` | The viewer's colors: `theme` (match the Hermes theme), `light`, `dark` or `default` (Hermes default colors). |
-| `viewer_font_size` | `100` | Default text size in the viewer, in percent (50 to 300). |
-| `list_font_size` | `100` | Text size of the file list, in percent (80 to 200). |
-| `single_click_files` | `false` | Open files with a single click instead of a double click. |
-| `single_click_folders` | `false` | Open folders with a single click instead of a double click. |
+| `roots` | `[]` | Up to 12 drives, top to bottom. `path` is an absolute folder on the gateway. A bare path string also works. |
+| `roots[].mode` | none | `write` lets this drive change files. Anything else, an empty value included, is read-only. Without the key, the drive uses `default_mode`. |
+| `default_mode` | `read` | Access for drives without their own `mode`. Never applies to a Hermes config drive or a SOUL drive. |
+| `roots[].local` | none | Where the same files appear on a desktop computer, so **Open on this computer** and **Show in Explorer** / Finder work. |
+| `sidebar_name` | empty | The name in the sidebar and on the page, up to 40 characters. Empty means Advanced Drive. |
+| `shared_settings` | `false` | `true` takes the drive list, default access, entry cap and trash retention from the root profile. |
 
-The page picks up changes when the window regains focus or when you press ↻ next to *Drives*.
+Every key, including the ranges: [Settings](/advanced-drive/guide/06-settings.md).
 
-## Building the page
+## More detail
 
-`desktop/plugin.js` is generated. Edit `desktop/plugin.src.js`, then:
+- [Using the page](/advanced-drive/guide/01-using-the-page.md)
+- [Write drives and trash](/advanced-drive/guide/02-write-drives.md)
+- [Vault drives](/advanced-drive/guide/03-vault-drives.md)
+- [Hermes config and SOUL](/advanced-drive/guide/04-hermes-config.md)
+- [The viewer](/advanced-drive/guide/05-viewer.md)
+- [Settings](/advanced-drive/guide/06-settings.md)
+- [Building the page](/advanced-drive/guide/07-building.md)
+- [Changelog](/advanced-drive/changelog.md)
 
-```bash
-npm ci
-npm run build
-```
+The same pages are on the docs site: <https://catduckgnaf.github.io/hermes-advanced-docs/advanced-drive/>
+
+## Requirements
+
+- Hermes Agent 1.0.0 or newer (`requires_hermes` in `plugin.yaml`). The page runs in Hermes Desktop and ships switched off.
+- Writes need a POSIX gateway (Linux or macOS: `O_NOFOLLOW` and `dir_fd`). Elsewhere a write drive stays read-only.
+- Filename search, and the check for mounted folders, need a Linux gateway (`/proc/self/mountinfo` and mount ids).
+- Masking secrets on the Hermes config drive needs `ruamel.yaml`, which ships with Hermes. Without it, or if a file does not parse, that file is not opened.
 
 ## Disclosure
 
 - **Network:** none. The page talks only to its own backend; the backend makes no network calls. Drives that are network mounts (SMB, NFS, sshfs) are read through the operating system like any folder.
-- **Credentials:** none needed or stored. The Hermes config drive reads the config files it opens and masks values under secret-looking keys before they reach the page.
-- **Files read:** directory listings (names, sizes, modified times) of the configured drives, the contents of a `.pdf`, `.docx` or `.xlsx` file (at most 20 MiB) or a text file (at most 2 MiB) when you open it, and on vault drives the vault's notes (for links, backlinks and search) and embedded images (at most 10 MiB). Only inside each drive's real folder: `..` is refused, a leading `/` means the drive's top, and symlinks are resolved and checked against the drive. If `allow_mount_writes` is on, writes can enter filesystems mounted beneath that drive; symlinks and paths outside the drive remain refused. A files or vault drive whose folder is or contains the Hermes home, or any profile's home, is refused. The Hermes config drive reads only the active profile's config files listed above, never `.env`, `auth.json` or credential files. Settings come from the active profile's config through `hermes_cli.config.load_config_readonly`; with `shared_settings: true`, the root home's `config.yaml` is also read (only this plugin's entry is used). A vault drive without a path reads `WIKI_PATH` through `agent.secret_scope.get_secret`. To suggest locations, the page asks Hermes for its profiles and checks whether each has a skills folder, a memories folder and a `SOUL.md`; their contents are read only from a drive you add. Filename search reads names, not contents. To mark folders that are mount points, a listing on a read/write drive reads the kernel's mount table (`/proc/self/mountinfo`).
+- **Credentials:** none needed or stored. The Hermes config drive reads the config files it opens and masks values under secret-looking keys before they reach the page. Masking parses the file with `ruamel.yaml`. A missing parser, or a file that does not parse, refuses the open instead of showing text whose secrets could not be found.
+- **Files read:** directory listings (names, sizes, modified times) of the configured drives, the contents of a `.pdf`, `.docx` or `.xlsx` file (at most 20 MiB) or a text file (at most 2 MiB) when you open it, and on vault drives the vault's notes (for links, backlinks and search) and embedded images (at most 10 MiB). Only inside each drive's real folder: `..` is refused, a leading `/` means the drive's top, and symlinks are resolved and checked against the drive. If `allow_mount_writes` is on, writes can enter filesystems mounted beneath that drive; symlinks and paths outside the drive remain refused. A files or vault drive whose folder is or contains the Hermes home, or any profile's home, is refused. The Hermes config drive reads only the active profile's YAML, YML and JSON files at the top of its home, `SOUL.md`, YAML and JSON files directly in `cron/`, and plugin config files under `plugins/` at most three folders down. It never lists or opens `.env`, `auth.json`, keys, a name that looks like a credential, or these credential stores and copies of them (`honcho.bak.json` and the like): `webhook_subscriptions`, `honcho`, `mem0`, `teams_pipeline_store`, `gateway-connections` or `gateway-connection`, `feishu_comment_pairing`, `backend_migration`, `proxy` (JSON or YAML). Never another profile, sessions, logs or memories. Settings come from the active profile's config through `hermes_cli.config.load_config_readonly`; with `shared_settings: true`, the root home's `config.yaml` is also read (only this plugin's entry is used). A vault drive without a path reads `WIKI_PATH` through `agent.secret_scope.get_secret`. To suggest locations, the page asks Hermes for its profiles and checks whether each has a skills folder, a memories folder and a `SOUL.md`; their contents are read only from a drive you add. Filename search reads names, not contents, on its own thread (at most 4 at once, at most 2 on one drive). To mark folders that are mount points, a listing on a read/write drive reads the kernel's mount table (`/proc/self/mountinfo`).
 - **Settings written:** the page can change this plugin's own settings, `plugins.entries.advanced-drive.settings` in the active profile's `config.yaml`, and only when you change something there. That includes adding, editing, reordering and removing drives, switching a drive to `mode: write` and setting `default_mode: write` for every drive without its own mode, so the page can widen what it reads and writes; both ask for confirmation in the page. The backend checks every value, refuses to overwrite a drive list that changed meanwhile, and leaves a managed config and the shared root profile's settings alone. A files or vault drive that is or contains a Hermes home is refused by the folder check before saving and again on every use, however it got into the settings. It writes through Hermes' own config writer, which keeps comments and other settings.
-- **Skills and memories:** a skills or memories folder can be added as a drive. If you switch it to Read/write, edits there skip Hermes' skill approval; the confirmation says so.
-- **Files written:** apart from those settings, only on drives whose effective mode is `write` (their own `mode`, else `default_mode`), and only when you act: the file you save, create, upload, rename, move or copy, the folder you create, and a `.advanced-drive-trash` folder on the same filesystem as each deleted item, at its top or in the item's first-level folder (deleted items and a small `meta.json` each, removed after `trash_days`; in a first-level folder also one or two empty marker files). A trash folder that turns out unusable when first made is removed again. On the Hermes config drive, only the config file you edit.
+- **Skills and memories:** a skills or memories folder can be added as a drive. If you switch it to read/write, edits there skip Hermes' skill approval; the confirmation says so. There is no built-in browser for Hermes files or memories.
+- **Files written:** changing plugin settings writes `plugins.entries.advanced-drive.settings` in the active profile's `config.yaml`, and those settings can enable writes. Apart from that, only on drives whose effective mode is `write` (their own `mode`, else `default_mode`), and only when you act: the file you save, create, upload, rename, move or copy, the folder you create, and a `.advanced-drive-trash` folder on the same filesystem as each deleted item, at its top or in the item's first-level folder (deleted items and a small `meta.json` each, removed after `trash_days`; in a first-level folder also one or two empty marker files). A trash folder that turns out unusable when first made is removed again. On the Hermes config drive, only the config file you edit.
 - **Backend:** inside Hermes' authenticated dashboard mount at `/api/plugins/advanced-drive/`. Reads: `GET roots`, `root`, `list`, `preview`, `text`, `note`, `image`, `search`, `filenames`, `resolve`, `trash`, `settings`, `locations/suggestions`. `POST locations/check` checks a proposed folder and writes nothing; `POST settings` saves the plugin's settings as described above. Writes: `POST check` (diff and parse check, writes nothing), `save`, `mkdir`, `move`, `copy`, `delete`, `restore`, `purge`, `upload`, each refused unless the drive's effective mode is `write`. File requests name a drive by key, never by path; only `settings` and `locations/check` take a folder path.
 - **Desktop page (`desktop/plugin.js`):** built from `desktop/plugin.src.js` by `npm ci && npm run build` (esbuild; SheetJS comes from cdn.sheetjs.com with its integrity hash in the lockfile, so newer npm versions need `npm ci --allow-remote=all`), which bundles the three pinned renderers and then removes the fallbacks they carry that a listed plugin may not have (a script-tag timer, a string-to-function `setImmediate`, dynamic imports of a separate pdf.js worker or image decoder; `scripts/sdk-surface.mjs`), so the bundle has no dynamic code evaluation, no dynamic import and no script injection; CI rebuilds it and fails if the committed file differs. Previews render in the page: PDFs as canvases drawn by pdf.js on the page's own thread (its worker module is bundled; it sets `globalThis.pdfjsWorker` for that; pdf.js's use of WebAssembly is off and its image decoders are not included; the build fails if compiled code gets into the bundle), Word documents as page markup (HTML embedded in the file is not rendered; web and email links open with `ctx.os.openExternal`, bookmarks scroll, and any other link does nothing), spreadsheets as a table, notes as React elements from the backend's parsed tree (never raw HTML). At runtime it imports only `@hermes/plugin-sdk`, `react` and `react/jsx-runtime`; talks only to its own backend through `ctx.rest`; opens and reveals local paths with `ctx.os.openExternal` / `ctx.os.revealPath` and copies with `ctx.os.writeClipboard`, only when you click; inserts paths with `host.composer.insertText` and, to reach the chat you were last in, `host.openSession`; opens its own settings page with `host.navigate`; reads `host.state.focusedStoredSessionId` for that. Registers one page, one sidebar row, palette commands and one settings page; reads the painted theme's colors with `useTheme` to match it; keeps the shown drives, folders, section sizes and the viewer's last text size and PDF zoom in `ctx.storage`.
-- **Hooks, tools, commands, background work:** none. A filename search runs on its own short-lived thread (at most 4 at once), so a hung network mount cannot block the page.
-- **Core modules used:** `hermes_constants` (`get_hermes_home`, `get_default_hermes_root`, `get_skills_dir`), `hermes_cli.config` (`load_config_readonly` to read; `get_config_path`, `is_managed`, `user_config_edit` or on Hermes 1.0 `require_writable_config`, and `atomic_config_replace` to save the plugin's settings), `hermes_cli.profiles` (`current_profile_name`, `list_profiles`, `get_profile_dir`; not part of the published plugin API, used only to find profile homes), `hermes_yaml` (Hermes' YAML loader: config drive validation, note properties, and `shared_settings` when PyYAML is absent) and `agent.secret_scope.get_secret` (a vault drive's `WIKI_PATH`). Never `save_config()`. No core changes.
+- **Hooks, tools, commands, background work:** none. A filename search runs on its own short-lived thread (at most 4 at once, at most 2 on one drive), so a hung network mount cannot block the page.
+- **Core modules used:** `hermes_constants` (`get_hermes_home`, `get_default_hermes_root`, `get_skills_dir`), `hermes_cli.config` (`load_config_readonly` to read; `get_config_path`, `is_managed`, `user_config_edit` or on Hermes 1.0 `require_writable_config`, and `atomic_config_replace` to save the plugin's settings), `hermes_cli.profiles` (`current_profile_name`, `list_profiles`, `get_profile_dir`; not part of the published plugin API, used only to find profile homes), `hermes_yaml` (Hermes' YAML loader, used when the import works: config-drive YAML checks, note properties, and the root `config.yaml` when `shared_settings` is on; if the import fails, those paths use PyYAML, and note properties fall back to a small `key: value` reader) and `agent.secret_scope.get_secret` (a vault drive's `WIKI_PATH`). Never `save_config()`. No core changes.
 
 ## Uninstall
 

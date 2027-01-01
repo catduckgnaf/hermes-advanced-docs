@@ -15,7 +15,7 @@ async function copy() {
 
 <template>
   <div class="command">
-    <code>{{ command }}</code>
+    <code tabindex="0" role="group" aria-label="Install command">{{ command }}</code>
     <button type="button" :aria-label="label" @click="copy">{{ state }}</button>
     <span class="visually-hidden" role="status">{{ state === 'Copy' ? '' : state }}</span>
   </div>

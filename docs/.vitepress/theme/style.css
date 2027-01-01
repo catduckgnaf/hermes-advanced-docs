@@ -93,8 +93,9 @@ a.tag:hover { background: #ffdf70; }
 .command { display: flex; align-items: stretch; background: #0a101c; border: 2px solid var(--rule); }
 .command code {
   flex: 1; min-width: 0; padding: 0.95rem 1rem; color: var(--cream); font: 400 0.92rem/1.55 var(--vp-font-family-mono);
-  overflow-wrap: anywhere;
+  overflow-x: auto; white-space: nowrap; scrollbar-width: thin; scrollbar-color: #4a6db5 transparent;
 }
+.command code:focus-visible { outline-offset: -3px; }
 .command button {
   flex: none; min-width: 5.4rem; padding: 0 1rem; background: var(--yellow); color: #0b0b0b;
   font: 700 1.05rem/1 var(--display); letter-spacing: 0.04em; text-transform: uppercase;
@@ -106,6 +107,24 @@ a.tag:hover { background: #ffdf70; }
   .command { flex-direction: column; }
   .command button { min-height: 46px; }
 }
+
+/* Full-size screenshots */
+[data-shot] { cursor: zoom-in; }
+.viewer {
+  width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0;
+  background: var(--ink); color: var(--cream);
+}
+.viewer[open] { display: flex; flex-direction: column; }
+.viewer button {
+  flex: none; align-self: flex-end; min-height: 48px; padding: 0 1.4rem; background: var(--yellow); color: #0b0b0b;
+  font: 700 1.2rem/1 var(--display); letter-spacing: 0.04em; text-transform: uppercase;
+}
+.viewer button:hover { background: #ffdf70; }
+.viewer button:focus-visible { outline-color: #0b0b0b; outline-offset: -6px; }
+.viewer .pan { flex: 1; display: grid; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.viewer .pan:focus-visible { outline-offset: -3px; }
+.viewer img { max-width: none; margin: auto; }
+html:has(.viewer[open]) { overflow: hidden; }
 
 /* Home */
 .home { max-width: 1440px; margin-inline: auto; padding-inline: clamp(20px, 4.5vw, 64px); }
@@ -165,6 +184,7 @@ a.tag:hover { background: #ffdf70; }
 
 .shot-grid { display: grid; gap: 2.2rem; margin-top: 1.8rem; }
 .install { display: grid; gap: 1.8rem; }
+.install > * { min-width: 0; }
 .install p { margin-top: 1rem; font-size: 1.08rem; }
 .install dl { margin-top: 1.5rem; display: grid; gap: 0 2.4rem; }
 .install dl div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.55rem; border-bottom: 1px solid var(--rule); }

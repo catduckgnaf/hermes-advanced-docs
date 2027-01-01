@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import DefaultTheme from 'vitepress/theme-without-fonts'
 import { useData, withBase } from 'vitepress'
 import PluginHeader from './PluginHeader.vue'
+import ScreenshotViewer from './ScreenshotViewer.vue'
 import SiteFooter from './SiteFooter.vue'
 import { findPlugin } from './plugins.js'
 
@@ -23,6 +24,9 @@ const plugin = computed(() => findPlugin(frontmatter.value.plugin))
         <a class="cta" :href="withBase('/')">Go to the front page</a>
       </main>
     </template>
-    <template #layout-bottom><SiteFooter /></template>
+    <template #layout-bottom>
+      <SiteFooter />
+      <ScreenshotViewer />
+    </template>
   </DefaultTheme.Layout>
 </template>

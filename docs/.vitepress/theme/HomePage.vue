@@ -36,7 +36,7 @@ const posts = [
           </p>
         </div>
         <figure v-if="inboxShot" class="hero-shot">
-          <a :href="withBase(inboxShot.src)" target="_blank">
+          <a :href="withBase(inboxShot.src)" target="_blank" data-shot aria-haspopup="dialog">
             <img :src="withBase(inboxShot.src)" :alt="inboxShot.alt" width="1180" height="770" />
           </a>
           <figcaption>{{ inboxShot.caption }}</figcaption>
@@ -97,7 +97,9 @@ const posts = [
       <h2 id="shots-title">What it looks like</h2>
       <div class="shot-grid">
         <figure v-for="shot in shots" :key="shot.src">
-          <a :href="withBase(shot.src)" target="_blank"><img :src="withBase(shot.src)" :alt="shot.alt" loading="lazy" /></a>
+          <a :href="withBase(shot.src)" target="_blank" data-shot aria-haspopup="dialog">
+            <img :src="withBase(shot.src)" :alt="shot.alt" loading="lazy" />
+          </a>
           <figcaption>
             <a :href="withBase(`/${shot.plugin.id}/`)">{{ shot.plugin.label }}</a> {{ shot.caption }}
           </figcaption>
